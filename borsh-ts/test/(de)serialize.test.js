@@ -123,3 +123,9 @@ test('errors on invalid values', async () => {
     expect(() => check_encode({ 'a': 1, 'b': '2' }, { struct: { a: 'u8', b: 'u8' } }, [])).toThrow('Expected number not string(2) at value.b');
     expect(() => check_encode({ 'a': { 'b': { 'c': 3 } } }, { struct: { a: { struct: { b: { struct: { c: 'string' } } } } } }, [])).toThrow('Expected string not number(3) at value.a.b.c');
 });
+test('serialize and deserialize large string without call stack overflow', () => {
+    const largeString = 'a'.repeat(200000);
+    const serialized = borsh.serialize('string', largeString);
+    const deserialized = borsh.deserialize('string', serialized);
+    expect(deserialized).toEqual(largeString);
+});
