@@ -72,8 +72,16 @@ export class BorshDeserializer {
             }
         }
 
-        // then decode code points to utf-8
-        return String.fromCodePoint(...codePoints);
+        // then decode code points to utf-8 in chunks to avoid call stack overflow on large strings
+        const CHUNK_SIZE = 8192;
+        if (codePoints.length <= CHUNK_SIZE) {
+            return String.fromCodePoint(...codePoints);
+        }
+        let result = '';
+        for (let i = 0; i < codePoints.length; i += CHUNK_SIZE) {
+            result += String.fromCodePoint(...codePoints.slice(i, i + CHUNK_SIZE));
+        }
+        return result;
     }
 
     decode_boolean(): boolean {
